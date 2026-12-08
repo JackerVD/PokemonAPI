@@ -1,0 +1,30 @@
+﻿<div class="indicador" title="@Asignados de @Maximo movimientos">
+    <span class="indicador-texto @ObtenerClaseTexto()">
+        @Asignados/@Maximo
+    </span>
+
+    <div class="indicador-puntos">
+        @for (var i = 1; i <= Maximo; i++)
+        {
+            <span class="indicador-punto @(i <= Asignados ? ObtenerClasePunto() : "")"></span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int Asignados { get; set; }
+    [Parameter] public int Maximo { get; set; } = 4;
+
+    private string ObtenerClaseTexto()
+    {
+        if (Asignados == 0) return "vacio";
+        if (Asignados == Maximo) return "completo";
+        return "parcial";
+    }
+
+    private string ObtenerClasePunto()
+    {
+        if (Asignados == Maximo) return "lleno-completo";
+        return "lleno-parcial";
+    }
+}

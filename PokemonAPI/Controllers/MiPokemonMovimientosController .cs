@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PokemonAPI.Data;
-using PokemonAPI.DTOs;
-using PokemonAPI.DTOs.Update;
+using PokemonAPI.Contracts.DTOs;
+using PokemonAPI.Contracts.DTOs.Update;
 using PokemonAPI.Models;
 
 namespace PokemonAPI.Controllers

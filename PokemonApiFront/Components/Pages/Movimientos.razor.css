@@ -1,0 +1,17 @@
+﻿.cargando-relaciones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.envoltorio-tooltip {
+    display: inline-block;
+}
+
+    .envoltorio-tooltip > .btn:disabled {
+        pointer-events: none;
+    }

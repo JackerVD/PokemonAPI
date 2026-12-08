@@ -1,0 +1,53 @@
+﻿.paginacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.75rem;
+}
+
+.paginacion-info {
+    font-size: 0.82rem;
+    color: #6c757d;
+}
+
+.paginacion-controles {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.paginacion-puntos {
+    padding: 0 0.3rem;
+    color: #adb5bd;
+}
+
+.paginacion-tamano {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: #6c757d;
+}
+
+    .paginacion-tamano .form-select {
+        width: auto;
+    }
+
+.paginacion-unica {
+    font-size: 0.82rem;
+    color: #adb5bd;
+    font-style: italic;
+}
+@media (max-width: 768px) {
+    .paginacion {
+        justify-content: center;
+        text-align: center;
+    }
+}

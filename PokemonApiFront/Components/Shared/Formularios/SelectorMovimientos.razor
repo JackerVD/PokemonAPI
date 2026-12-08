@@ -1,0 +1,153 @@
+﻿<div class="selector">
+    <header class="selector-cabecera">
+        <div>
+            <h6 class="selector-titulo">@Titulo</h6>
+            <p class="selector-descripcion">@Descripcion</p>
+        </div>
+
+        <span class="selector-contador @(HaAlcanzadoLimite ? "completo" : "")">
+            @Seleccionados.Count@(MaximoSeleccionados is null ? "" : $" / {MaximoSeleccionados}")
+        </span>
+    </header>
+
+    <section class="selector-seleccion">
+        <div class="selector-seleccion-cabecera">
+            <span>Seleccionados</span>
+
+            <button type="button"
+                    class="btn btn-sm btn-link p-0"
+                    disabled="@(Guardando || Seleccionados.Count == 0)"
+                    @onclick="LimpiarAsync">
+                Limpiar
+            </button>
+        </div>
+
+        <div class="selector-chips">
+            @if (Seleccionados.Count == 0)
+            {
+                <p class="selector-vacio">Ningún movimiento seleccionado.</p>
+            }
+            else
+            {
+                @foreach (var movimiento in ObtenerSeleccionados())
+                {
+                    <span class="chip @(EsInvalido(movimiento.Id) ? "chip-invalido" : "")">
+                        @movimiento.Nombre
+
+                        <button type="button"
+                                class="chip-cerrar"
+                                title="Quitar"
+                                @onclick="() => AlternarAsync(movimiento.Id)">
+                            ×
+                        </button>
+                    </span>
+                }
+            }
+        </div>
+    </section>
+
+    <div class="selector-filtros">
+        <input type="search"
+               class="form-control form-control-sm"
+               placeholder="Buscar..."
+               value="@_busqueda"
+               @oninput="CambiarBusqueda" />
+
+        <select class="form-select form-select-sm"
+                value="@(_tipoFiltro?.ToString() ?? "")"
+                @onchange="CambiarTipo">
+            <option value="">Todos los tipos</option>
+            @foreach (var tipo in Enum.GetValues<Tipo>())
+            {
+                <option value="@tipo">@tipo</option>
+            }
+        </select>
+
+        <select class="form-select form-select-sm"
+                value="@(_categoriaFiltro?.ToString() ?? "")"
+                @onchange="CambiarCategoria">
+            <option value="">Todas las categorías</option>
+            @foreach (var categoria in Enum.GetValues<CategoriaMovimiento>())
+            {
+                <option value="@categoria">@categoria</option>
+            }
+        </select>
+    </div>
+
+    <div class="selector-lista">
+        @if (_filtrados.Count == 0)
+        {
+            <p class="selector-vacio">No hay movimientos disponibles.</p>
+        }
+        else
+        {
+            @foreach (var movimiento in _filtrados)
+            {
+                var seleccionado = Seleccionados.Contains(movimiento.Id);
+                var habilitado = PuedeSeleccionar(movimiento.Id);
+
+                <button type="button"
+                        class="selector-item @(seleccionado ? "activo" : "")"
+                        disabled="@(!habilitado)"
+                        @onclick="() => AlternarAsync(movimiento.Id)">
+                    <span class="selector-item-nombre">
+                        @movimiento.Nombre
+
+                        @if (seleccionado)
+                        {
+                            <span class="selector-item-marca">Seleccionado</span>
+                        }
+                    </span>
+
+                    <span class="selector-item-meta">
+                        <EtiquetaTipo Tipo="movimiento.Tipo" />
+                        <span>@movimiento.Categoria · Poder @movimiento.Poder</span>
+                    </span>
+                </button>
+            }
+        }
+    </div>
+
+    @if (Avisos.Count > 0)
+    {
+        <ul class="selector-avisos">
+            @foreach (var aviso in Avisos)
+            {
+                <li>@aviso</li>
+            }
+        </ul>
+    }
+
+    <footer class="selector-pie">
+        <div class="selector-feedback">
+            @if (!string.IsNullOrWhiteSpace(Error))
+            {
+                <div class="feedback feedback-error">
+                    <span class="feedback-icono">!</span>
+                    <span>@Error</span>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(Mensaje))
+            {
+                <div class="feedback feedback-exito">
+                    <span class="feedback-icono">✓</span>
+                    <span>@Mensaje</span>
+                </div>
+            }
+            else if (!PuedeGuardar && !Guardando)
+            {
+                <div class="feedback feedback-ayuda">
+                    <span class="feedback-icono">i</span>
+                    <span>@MotivoNoGuardar</span>
+                </div>
+            }
+        </div>
+
+        <button type="button"
+                class="btn btn-sm btn-primary"
+                disabled="@(!PuedeGuardar)"
+                @onclick="GuardarAsync">
+            @(Guardando ? "Guardando..." : TextoGuardar)
+        </button>
+    </footer>
+</div>

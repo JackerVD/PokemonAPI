@@ -1,0 +1,36 @@
+﻿<div class="filtro filtro-busqueda">
+    <label class="filtro-label">@Etiqueta</label>
+
+    <div class="filtro-input-icono">
+        <span class="filtro-icono">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <circle cx="7" cy="7" r="5"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        fill="none" />
+                <path d="M11 11 L15 15"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round" />
+            </svg>
+        </span>
+
+        <input type="search"
+               class="form-control"
+               placeholder="@Placeholder"
+               value="@Valor"
+               @oninput="Cambiar" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Etiqueta { get; set; } = "Buscar";
+    [Parameter] public string Placeholder { get; set; } = "Buscar...";
+    [Parameter] public string Valor { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValorChanged { get; set; }
+
+    private async Task Cambiar(ChangeEventArgs args)
+    {
+        await ValorChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+    }
+}

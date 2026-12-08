@@ -1,0 +1,228 @@
+﻿@page "/pokemons"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<PageTitle>Pokemons</PageTitle>
+
+<Modal @ref="_modal" />
+
+<Modal
+    ProtegerNavegacion="true"
+    HayCambios="@HayCambiosSinGuardar"
+    Titulo="Cambios sin guardar"
+    Mensaje="Tienes cambios sin guardar en este Pokemon. Si sales ahora se perderán."
+    TextoConfirmar="Salir sin guardar"
+    TextoCancelar="Seguir editando"
+    Tipo="TipoModal.Advertencia" />
+
+<AvisoSalidaNavegador HayCambios="@HayCambiosSinGuardar" />
+
+
+@if (_errorCarga is not null)
+{
+    <div class="alert alert-danger">@_errorCarga</div>
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1>Pokemons</h1>
+        <p class="text-secondary mb-0">
+            Catálogo base de la Pokedex.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary" @onclick="CargarDatosAsync">
+            Recargar
+        </button>
+
+        <button class="btn btn-primary" @onclick="AbrirFormularioCreacion">
+            Nuevo Pokemon
+        </button>
+    </div>
+</div>
+
+@if (_mostrarFormulario)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Crear Pokemon</h5>
+
+            <FormularioPokemon
+                Formulario="_formulario"
+                TextoGuardar="Crear"
+                Guardando="_guardando"
+                OnGuardar="GuardarAsync"
+                OnCancelar="CerrarFormulario" />
+        </div>
+    </div>
+}
+
+@if (_cargando)
+{
+    <div class="d-flex align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm" role="status"></div>
+        <span>Cargando Pokemons...</span>
+    </div>
+}
+else if (_pokemons.Count == 0)
+{
+    <div class="alert alert-info">No hay Pokemons registrados.</div>
+}
+else
+{
+    <FiltrosPokemons @bind-Busqueda="Busqueda"
+                     @bind-TipoPrincipal="TipoPrincipalFiltro"
+                     @bind-TipoSecundario="TipoSecundarioFiltro"
+                     @bind-EstadoMovimientos="EstadoMovimientos"
+                     @bind-Orden="Orden"
+                     @bind-Ascendente="Ascendente"
+                     Resultados="PokemonsFiltrados.Count"
+                     Total="_pokemons.Count"
+                     OnLimpiar="LimpiarFiltros" />
+
+    @if (PokemonsFiltrados.Count == 0)
+    {
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <span>Ningún Pokemon coincide con los filtros.</span>
+
+            <button class="btn btn-sm btn-outline-secondary" @onclick="LimpiarFiltros">
+                Limpiar filtros
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipos</th>
+                        <th>Salud</th>
+                        <th>Atq</th>
+                        <th>Def</th>
+                        <th>AtqEsp</th>
+                        <th>DefEsp</th>
+                        <th>Vel</th>
+                        <th>Movs</th>
+                        <th>Posibles</th>
+                        <th class="columna-acciones">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pokemon in PokemonsPaginados)
+                    {
+                        var editando = _editandoId == pokemon.Id;
+                        var mostrandoMovimientos = _pokemonSeleccionado?.Id == pokemon.Id;
+                        var expandido = editando || mostrandoMovimientos;
+
+                        <tr class="@(expandido ? "fila-expandida" : "")">
+                            <td class="fw-semibold">@pokemon.Nombre</td>
+                            <td>
+                                <EtiquetasTipos Tipos="pokemon.Tipos" />
+                            </td>
+                            <td>@pokemon.SaludTotalBase</td>
+                            <td>@pokemon.AtaqueBase</td>
+                            <td>@pokemon.DefensaBase</td>
+                            <td>@pokemon.AtaqueEspecialBase</td>
+                            <td>@pokemon.DefensaEspecialBase</td>
+                            <td>@pokemon.VelocidadBase</td>
+                            <td>
+                                <IndicadorMovimientos Asignados="pokemon.Movimientos.Count" Maximo="4" />
+                            </td>
+
+                            <td>
+                                <span class="badge bg-light text-secondary border">
+                                    @pokemon.MovimientosPosibles.Count
+                                </span>
+                            </td>
+                            <td class="columna-acciones">
+                                <div class="acciones">
+                                    <button class="btn btn-sm btn-accion-editar @(editando ? "btn-primary" : "btn-outline-primary")"
+                                            @onclick="() => AlternarEdicion(pokemon)">
+                                        @(editando ? "Cerrar" : "Editar")
+                                    </button>
+
+                                    <button class="btn btn-sm btn-accion-movimientos @(mostrandoMovimientos ? "btn-secondary" : "btn-outline-secondary")"
+                                            @onclick="() => AlternarGestionMovimientos(pokemon)">
+                                        @(mostrandoMovimientos ? "Ocultar" : "Movimientos")
+                                    </button>
+
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            @onclick="() => EliminarAsync(pokemon)">
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        @if (editando)
+                        {
+                            <tr class="fila-detalle">
+                                <td colspan="11">
+                                    <div class="detalle-panel">
+                                        <div class="detalle-contenido">
+                                            <h6 class="detalle-titulo">Editar @pokemon.Nombre</h6>
+
+                                            <FormularioPokemon Formulario="_formulario"
+                                            TextoGuardar="Guardar cambios"
+                                            Guardando="_guardando"
+                                            OnGuardar="GuardarAsync"
+                                            OnCancelar="CerrarFormulario" />
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (mostrandoMovimientos)
+                        {
+                            <tr class="fila-detalle">
+                                <td colspan="11">
+                                    <div class="detalle-panel">
+                                        <div class="detalle-contenido">
+                                            <div class="row g-4">
+                                                <div class="col-12 col-xl-6">
+                                                    <SelectorMovimientos Titulo="Movimientos asignados"
+                                                    Descripcion="Máximo cuatro, solo entre los aprendibles."
+                                                    TextoGuardar="Guardar asignados"
+                                                    Catalogo="_catalogoMovimientos"
+                                                    Seleccionados="_movimientosAsignados"
+                                                    Permitidos="_movimientosPosibles"
+                                                    MaximoSeleccionados="4"
+                                                    Guardando="_guardandoAsignados"
+                                                    Mensaje="@_mensajeAsignados"
+                                                    Error="@_errorAsignados"
+                                                    OnAlternar="AlternarAsignado"
+                                                    OnGuardar="GuardarMovimientosAsync"
+                                                    OnLimpiar="LimpiarAsignados" />
+                                                </div>
+
+                                                <div class="col-12 col-xl-6">
+                                                    <SelectorMovimientos Titulo="Movimientos posibles"
+                                                    Descripcion="Movimientos que puede aprender."
+                                                    TextoGuardar="Guardar posibles"
+                                                    Catalogo="_catalogoMovimientos"
+                                                    Seleccionados="_movimientosPosibles"
+                                                    Guardando="_guardandoPosibles"
+                                                    Mensaje="@_mensajePosibles"
+                                                    Error="@_errorPosibles"
+                                                    OnAlternar="AlternarPosible"
+                                                    OnGuardar="GuardarMovimientosPosiblesAsync"
+                                                    OnLimpiar="LimpiarPosibles" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <Paginacion @bind-PaginaActual="_paginaActual"
+                    @bind-TamanoPagina="_tamanoPagina"
+                    TotalElementos="PokemonsFiltrados.Count" />
+    }
+}

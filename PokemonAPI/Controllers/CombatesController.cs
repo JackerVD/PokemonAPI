@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PokemonAPI.Data;
-using PokemonAPI.DTOs;
-using PokemonAPI.DTOs.Create;
+using PokemonAPI.Contracts.DTOs;
+using PokemonAPI.Contracts.DTOs.Create;
 using PokemonAPI.Services;
 
 namespace PokemonAPI.Controllers

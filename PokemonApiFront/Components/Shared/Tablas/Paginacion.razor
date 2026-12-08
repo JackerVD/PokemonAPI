@@ -1,0 +1,77 @@
+﻿@if (TotalElementos > 0)
+{
+    <nav class="paginacion">
+        <div class="paginacion-info">
+            Mostrando @Desde-@Hasta de @TotalElementos
+        </div>
+
+        @if (TotalPaginas > 1)
+        {
+            <div class="paginacion-controles">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        disabled="@(PaginaActual == 1)"
+                        @onclick="() => IrA(1)">
+                    Primera
+                </button>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        disabled="@(PaginaActual == 1)"
+                        @onclick="() => IrA(PaginaActual - 1)">
+                    Anterior
+                </button>
+
+                @foreach (var pagina in ObtenerPaginasVisibles())
+                {
+                    if (pagina == -1)
+                    {
+                        <span class="paginacion-puntos">...</span>
+                    }
+                    else
+                    {
+                        var numero = pagina;
+                        
+                        <button type="button"
+                                class="btn btn-sm @(numero == PaginaActual ? "btn-primary" : "btn-outline-secondary")"
+                                @onclick="() => IrA(numero)">
+                            @numero
+                        </button>
+                    }
+                }
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        disabled="@(PaginaActual == TotalPaginas)"
+                        @onclick="() => IrA(PaginaActual + 1)">
+                    Siguiente
+                </button>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        disabled="@(PaginaActual == TotalPaginas)"
+                        @onclick="() => IrA(TotalPaginas)">
+                    Última
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="paginacion-controles paginacion-unica">
+                Página única
+            </div>
+        }
+
+        <div class="paginacion-tamano">
+            <label>Por página</label>
+
+            <select class="form-select form-select-sm"
+                    value="@TamanoPagina"
+                    @onchange="CambiarTamano">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+    </nav>
+}

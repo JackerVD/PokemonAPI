@@ -1,0 +1,67 @@
+﻿@implements IDisposable
+@inject ToastService Toasts
+
+<div class="toast-contenedor">
+    @foreach (var toast in Toasts.Toasts)
+    {
+        <div @key="toast.Id"
+             class="toast-item @ObtenerClase(toast.Tipo) @(toast.Cerrandose ? "saliendo" : "") @(toast.Pausado ? "pausado" : "")"
+             @onmouseenter="() => Toasts.Pausar(toast.Id)"
+             @onmouseleave="() => Toasts.Reanudar(toast.Id)">
+
+            <span class="toast-icono">@ObtenerIcono(toast.Tipo)</span>
+            <span class="toast-mensaje">@toast.Mensaje</span>
+
+            <button type="button"
+                    class="toast-cerrar"
+                    style="--duracion: @(toast.DuracionSegundos)s"
+                    title="Cerrar"
+                    @onclick="() => Toasts.Cerrar(toast.Id)">
+                <svg class="toast-anillo" viewBox="0 0 36 36">
+                    <circle class="toast-anillo-fondo" cx="18" cy="18" r="16" />
+                    <circle class="toast-anillo-progreso" cx="18" cy="18" r="16" />
+                </svg>
+
+                <span class="toast-cerrar-icono">
+                    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                        <path d="M2 2 L14 14 M14 2 L2 14"
+                              stroke="currentColor"
+                              stroke-width="2.2"
+                              stroke-linecap="round" />
+                    </svg>
+                </span>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Toasts.OnCambio += Actualizar;
+    }
+
+    private void Actualizar()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private static string ObtenerClase(TipoToast tipo) => tipo switch
+    {
+        TipoToast.Exito => "toast-exito",
+        TipoToast.Error => "toast-error",
+        _ => "toast-info"
+    };
+
+    private static string ObtenerIcono(TipoToast tipo) => tipo switch
+    {
+        TipoToast.Exito => "✓",
+        TipoToast.Error => "!",
+        _ => "i"
+    };
+
+    public void Dispose()
+    {
+        Toasts.OnCambio -= Actualizar;
+    }
+}

@@ -1,0 +1,15 @@
+﻿.filtros-grid-movimientos {
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1.6fr auto;
+}
+
+@media (max-width: 1200px) {
+    .filtros-grid-movimientos {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .filtros-grid-movimientos {
+        grid-template-columns: 1fr 1fr;
+    }
+}

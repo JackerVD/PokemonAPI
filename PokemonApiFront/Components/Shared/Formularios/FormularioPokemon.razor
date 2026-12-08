@@ -1,0 +1,91 @@
+﻿<EditForm Model="Formulario" OnValidSubmit="OnGuardar">
+    <DataAnnotationsValidator />
+
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <label class="form-label">Nombre</label>
+            <InputText class="form-control" @bind-Value="Formulario.Nombre" />
+            <ValidationMessage For="() => Formulario.Nombre" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label">Salud</label>
+            <InputNumber class="form-control" @bind-Value="Formulario.SaludTotalBase" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label">Ataque</label>
+            <InputNumber class="form-control" @bind-Value="Formulario.AtaqueBase" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label">Defensa</label>
+            <InputNumber class="form-control" @bind-Value="Formulario.DefensaBase" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label">At. Especial</label>
+            <InputNumber class="form-control" @bind-Value="Formulario.AtaqueEspecialBase" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label">Def. Especial</label>
+            <InputNumber class="form-control" @bind-Value="Formulario.DefensaEspecialBase" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label">Velocidad</label>
+            <InputNumber class="form-control" @bind-Value="Formulario.VelocidadBase" />
+        </div>
+
+        <div class="col-6 col-md-4">
+            <label class="form-label">Tipo principal</label>
+            <InputSelect class="form-select" @bind-Value="Formulario.TipoPrincipal">
+                @foreach (var tipo in Enum.GetValues<Tipo>())
+                {
+                    <option value="@tipo">@tipo</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="col-6 col-md-4">
+            <label class="form-label">Tipo secundario</label>
+            <select class="form-select"
+                    value="@(Formulario.TipoSecundario?.ToString() ?? "")"
+                    @onchange="CambiarTipoSecundario">
+                <option value="">Ninguno</option>
+                @foreach (var tipo in Enum.GetValues<Tipo>())
+                {
+                    <option value="@tipo">@tipo</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@Guardando">
+            @(Guardando ? "Guardando..." : TextoGuardar)
+        </button>
+
+        <button type="button" class="btn btn-secondary" @onclick="OnCancelar">
+            Cancelar
+        </button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public PokemonFormularioModel Formulario { get; set; } = new();
+    [Parameter] public string TextoGuardar { get; set; } = "Guardar";
+    [Parameter] public bool Guardando { get; set; }
+    [Parameter] public EventCallback OnGuardar { get; set; }
+    [Parameter] public EventCallback OnCancelar { get; set; }
+
+    private void CambiarTipoSecundario(ChangeEventArgs args)
+    {
+        var valor = args.Value?.ToString();
+
+        Formulario.TipoSecundario = string.IsNullOrWhiteSpace(valor)
+            ? null
+            : Enum.Parse<Tipo>(valor);
+    }
+}

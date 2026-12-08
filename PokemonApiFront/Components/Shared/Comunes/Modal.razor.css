@@ -1,0 +1,100 @@
+﻿.modal-fondo {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1090;
+    padding: 1.5rem;
+    animation: fondo-entrar 0.2s ease-out;
+}
+
+.modal-aviso {
+    background-color: #fff;
+    border-radius: 1rem;
+    padding: 1.75rem;
+    width: min(440px, 100%);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    text-align: center;
+    animation: modal-entrar 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+}
+
+.modal-icono-peligro {
+    background-color: #f8d7da;
+    color: #b02a37;
+}
+
+.modal-icono-info {
+    background-color: #cff4fc;
+    color: #055160;
+}
+
+.modal-icono-advertencia {
+    background-color: #fff3cd;
+    color: #997404;
+}
+
+.modal-titulo {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.modal-mensaje {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.modal-acciones {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: center;
+}
+
+    .modal-acciones .btn {
+        min-width: 140px;
+    }
+
+@keyframes fondo-entrar {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modal-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-acciones {
+        flex-direction: column-reverse;
+    }
+
+        .modal-acciones .btn {
+            width: 100%;
+        }
+}

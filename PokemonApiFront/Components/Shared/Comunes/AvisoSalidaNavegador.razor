@@ -1,0 +1,43 @@
+﻿@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@code {
+    [Parameter]
+    public bool HayCambios { get; set; }
+
+    private IJSObjectReference? _modulo;
+    private bool _ultimoValor;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _modulo = await JS.InvokeAsync<IJSObjectReference>(
+                "import", "./js/avisoSalida.js");
+
+            await _modulo.InvokeVoidAsync("iniciar");
+        }
+
+        if (_modulo is null || _ultimoValor == HayCambios)
+            return;
+
+        _ultimoValor = HayCambios;
+        await _modulo.InvokeVoidAsync("establecer", HayCambios);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_modulo is null)
+            return;
+
+        try
+        {
+            await _modulo.InvokeVoidAsync("detener");
+            await _modulo.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // El circuito ya estaba cerrado
+        }
+    }
+}

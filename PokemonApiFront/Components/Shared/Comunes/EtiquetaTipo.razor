@@ -1,0 +1,11 @@
+﻿<span class="etiqueta-tipo @ObtenerClase()" title="@Tipo.ToString()">
+    @Tipo
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public Tipo Tipo { get; set; }
+
+    private string ObtenerClase()
+        => $"tipo-{Tipo.ToString().ToLowerInvariant()}";
+}

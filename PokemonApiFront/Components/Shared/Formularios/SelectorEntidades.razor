@@ -1,0 +1,138 @@
+﻿@typeparam TItem
+
+<div class="selector">
+    <header class="selector-cabecera">
+        <div>
+            <h6 class="selector-titulo">@Titulo</h6>
+            <p class="selector-descripcion">@Descripcion</p>
+        </div>
+
+        <span class="selector-contador @(HaAlcanzadoLimite ? "completo" : "")">
+            @Seleccionados.Count@(MaximoSeleccionados is null ? "" : $" / {MaximoSeleccionados}")
+        </span>
+    </header>
+
+    <section class="selector-seleccion">
+        <div class="selector-seleccion-cabecera">
+            <span>Seleccionados</span>
+
+            <button type="button"
+                    class="btn btn-sm btn-link p-0"
+                    disabled="@(Guardando || Seleccionados.Count == 0)"
+                    @onclick="LimpiarAsync">
+                Limpiar
+            </button>
+        </div>
+
+        <div class="selector-chips">
+            @if (Seleccionados.Count == 0)
+            {
+                <p class="selector-vacio">@TextoVacio</p>
+            }
+            else
+            {
+                @foreach (var item in ObtenerSeleccionados())
+                {
+                    var id = ObtenerId(item);
+
+                    <span class="chip@(Invalidos.Contains(id) ? " chip-invalido" : "")">
+                        @ObtenerNombre(item)
+
+                        <button type="button"
+                                class="chip-cerrar"
+                                title="Quitar"
+                                @onclick="() => AlternarAsync(id)">
+                            ×
+                        </button>
+                    </span>
+                }
+            }
+        </div>
+    </section>
+
+    <div class="selector-filtros">
+        <input type="search"
+               class="form-control form-control-sm"
+               placeholder="@PlaceholderBusqueda"
+               value="@_busqueda"
+               @oninput="CambiarBusqueda" />
+
+        @if (FiltrosExtra is not null)
+        {
+            @FiltrosExtra
+        }
+    </div>
+
+    <div class="selector-lista">
+        @if (_filtrados.Count == 0)
+        {
+            <p class="selector-vacio">@TextoSinResultados</p>
+        }
+        else
+        {
+            @foreach (var item in _filtrados)
+            {
+                var id = ObtenerId(item);
+                var seleccionado = Seleccionados.Contains(id);
+                var habilitado = PuedeSeleccionar(id);
+
+                <button type="button"
+                        class="selector-item@(seleccionado ? " activo" : "")"
+                        disabled="@(!habilitado)"
+                        @onclick="() => AlternarAsync(id)">
+                    <span class="selector-item-contenido">
+                        @FilaPlantilla(item)
+                    </span>
+
+                    @if (seleccionado)
+                    {
+                        <span class="selector-item-marca">Seleccionado</span>
+                    }
+                </button>
+            }
+        }
+    </div>
+
+    <footer class="selector-pie">
+        <div class="selector-feedback">
+            @if (!string.IsNullOrWhiteSpace(Error))
+            {
+                <div class="feedback feedback-error">
+                    <span class="feedback-icono">!</span>
+                    <span>@Error</span>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(Mensaje))
+            {
+                <div class="feedback feedback-exito">
+                    <span class="feedback-icono">✓</span>
+                    <span>@Mensaje</span>
+                </div>
+            }
+            else if (!PuedeGuardar && !Guardando)
+            {
+                <div class="feedback feedback-ayuda">
+                    <span class="feedback-icono">i</span>
+                    <span>@MotivoNoGuardar</span>
+                </div>
+            }
+        </div>
+
+        <button type="button"
+                class="btn btn-sm btn-primary"
+                disabled="@(!PuedeGuardar)"
+                @onclick="OnGuardar">
+            @(Guardando ? "Guardando..." : TextoGuardar)
+        </button>
+
+        @if (Avisos.Count > 0)
+        {
+            <ul class="selector-avisos">
+                @foreach (var aviso in Avisos)
+                {
+                    <li>@aviso</li>
+                }
+            </ul>
+        }
+    </footer>
+</div>

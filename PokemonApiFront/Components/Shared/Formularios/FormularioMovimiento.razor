@@ -1,0 +1,64 @@
+﻿<EditForm Model="Formulario" OnValidSubmit="OnGuardar">
+    <DataAnnotationsValidator />
+
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <label class="form-label">Nombre</label>
+            <InputText class="form-control" @bind-Value="Formulario.Nombre" />
+            <ValidationMessage For="() => Formulario.Nombre" />
+        </div>
+
+        <div class="col-12 col-md-3">
+            <label class="form-label">Tipo</label>
+            <InputSelect class="form-select" @bind-Value="Formulario.Tipo">
+                @foreach (var tipo in Enum.GetValues<Tipo>())
+                {
+                    <option value="@tipo">@tipo</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="col-12 col-md-3">
+            <label class="form-label">Categoría</label>
+            <InputSelect class="form-select" @bind-Value="Formulario.Categoria">
+                @foreach (var categoria in Enum.GetValues<CategoriaMovimiento>())
+                {
+                    <option value="@categoria">@categoria</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="col-12 col-md-2">
+            <label class="form-label">Poder</label>
+            <InputNumber class="form-control"
+                         @bind-Value="Formulario.Poder"
+                         disabled="@(Formulario.Categoria == CategoriaMovimiento.Estado)" />
+            <ValidationMessage For="() => Formulario.Poder" />
+        </div>
+    </div>
+
+    @if (Formulario.Categoria == CategoriaMovimiento.Estado)
+    {
+        <div class="form-text text-warning mt-2">
+            <small>Los movimientos de estado tienen poder 0 automáticamente.</small>
+        </div>
+    }
+
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@Guardando">
+            @(Guardando ? "Guardando..." : TextoGuardar)
+        </button>
+
+        <button type="button" class="btn btn-secondary" @onclick="OnCancelar">
+            Cancelar
+        </button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Models.MovimientoFormularioModel Formulario { get; set; } = new();
+    [Parameter] public string TextoGuardar { get; set; } = "Guardar";
+    [Parameter] public bool Guardando { get; set; }
+    [Parameter] public EventCallback OnGuardar { get; set; }
+    [Parameter] public EventCallback OnCancelar { get; set; }
+}

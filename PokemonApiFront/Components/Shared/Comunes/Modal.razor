@@ -1,0 +1,61 @@
+﻿@if (_mostrar)
+{
+    <div class="modal-fondo" @onclick="Cancelar">
+        <div class="modal-aviso @ObtenerClaseTipo()" @onclick:stopPropagation="true"
+             role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <div class="modal-icono @ObtenerClaseIcono()">
+                @switch (TipoEfectivo)
+                {
+                    case TipoModal.Peligro:
+                        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                            <path d="M5 7 L19 7 M10 7 L10 4 L14 4 L14 7"
+                                  stroke="currentColor" stroke-width="2"
+                                  stroke-linecap="round" fill="none" />
+                            <path d="M6 7 L7 20 L17 20 L18 7"
+                                  stroke="currentColor" stroke-width="2"
+                                  stroke-linejoin="round" fill="none" />
+                        </svg>
+                        break;
+
+                    case TipoModal.Informacion:
+                        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"
+                                    fill="none" stroke="currentColor" stroke-width="2" />
+                            <path d="M12 11 L12 16"
+                                  stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="12" cy="8" r="1" fill="currentColor" />
+                        </svg>
+                        break;
+
+                    default:
+                        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                            <path d="M12 3 L22 20 L2 20 Z"
+                                  fill="none" stroke="currentColor"
+                                  stroke-width="2" stroke-linejoin="round" />
+                            <path d="M12 9 L12 14"
+                                  stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="12" cy="17" r="1" fill="currentColor" />
+                        </svg>
+                        break;
+                }
+            </div>
+
+            <h5 class="modal-titulo" id="modal-titulo">@TituloEfectivo</h5>
+            <p class="modal-mensaje">@MensajeEfectivo</p>
+
+            <div class="modal-acciones">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="Cancelar">
+                    @TextoCancelarEfectivo
+                </button>
+
+                <button type="button"
+                        class="btn @ObtenerClaseBoton()"
+                        @onclick="Confirmar">
+                    @TextoConfirmarEfectivo
+                </button>
+            </div>
+        </div>
+    </div>
+}

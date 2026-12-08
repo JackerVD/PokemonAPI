@@ -1,6 +1,6 @@
-﻿using PokemonAPI.DTOs;
+﻿using PokemonAPI.Contracts.DTOs;
 using PokemonAPI.Logic;
-using PokemonAPI.Models;
+using PokemonAPI.Contracts.Enums;
 
 namespace PokemonAPI.Services
 {

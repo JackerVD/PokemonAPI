@@ -1,0 +1,41 @@
+﻿<div class="filtro filtro-orden">
+    <label class="filtro-label">Ordenar por</label>
+
+    <div class="filtro-orden-grupo">
+        <select class="form-select" 
+                value="@Valor" 
+                @onchange="CambiarValor">
+            @foreach (var opcion in Opciones)
+            {
+                <option value="@opcion.Key">@opcion.Value</option>
+            }
+        </select>
+
+        <button type="button"
+                class="btn btn-outline-secondary filtro-orden-boton"
+                title="@(Ascendente ? "Orden ascendente" : "Orden descendente")"
+                @onclick="AlternarDireccion">
+            <svg class="filtro-orden-icono @(Ascendente ? "" : "invertido")"
+                 viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M8 13 L8 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M4 7 L8 3 L12 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </svg>
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public Dictionary<string, string> Opciones { get; set; } = [];
+    [Parameter] public string Valor { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValorChanged { get; set; }
+    [Parameter] public bool Ascendente { get; set; } = true;
+    [Parameter] public EventCallback<bool> AscendenteChanged { get; set; }
+
+    private async Task CambiarValor(ChangeEventArgs args)
+    {
+        await ValorChanged.InvokeAsync(args.Value?.ToString());
+    }
+
+    private async Task AlternarDireccion()
+        => await AscendenteChanged.InvokeAsync(!Ascendente);
+}

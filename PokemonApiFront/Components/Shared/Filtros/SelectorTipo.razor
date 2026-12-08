@@ -1,0 +1,28 @@
+﻿<div class="filtro">
+    <label class="filtro-label">@Etiqueta</label>
+
+    <select class="form-select"
+            value="@(Valor?.ToString() ?? "")"
+            @onchange="Cambiar">
+        <option value="">@TextoTodos</option>
+        @foreach (var tipo in Enum.GetValues<Tipo>())
+        {
+            <option value="@tipo">@tipo</option>
+        }
+    </select>
+</div>
+
+@code {
+    [Parameter] public string Etiqueta { get; set; } = "Tipo";
+    [Parameter] public string TextoTodos { get; set; } = "Todos";
+    [Parameter] public Tipo? Valor { get; set; }
+    [Parameter] public EventCallback<Tipo?> ValorChanged { get; set; }
+
+    private async Task Cambiar(ChangeEventArgs args)
+    {
+        var valor = args.Value?.ToString();
+
+        await ValorChanged.InvokeAsync(
+            string.IsNullOrWhiteSpace(valor) ? null : Enum.Parse<Tipo>(valor));
+    }
+}

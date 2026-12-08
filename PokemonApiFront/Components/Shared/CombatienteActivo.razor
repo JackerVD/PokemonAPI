@@ -1,0 +1,45 @@
+﻿@if (Datos is null || string.IsNullOrWhiteSpace(Datos.Nombre))
+{
+    <p class="text-secondary">Sin Pokemon activo.</p>
+}
+else
+{
+    var porcentaje = Datos.SaludMaxima == 0
+        ? 0
+        : (int)Math.Round(Datos.SaludActual * 100d / Datos.SaludMaxima);
+
+    <div class="border rounded p-3">
+        <div class="d-flex justify-content-between">
+            <span class="fw-semibold">@Datos.Nombre</span>
+            <span>@Datos.SaludActual / @Datos.SaludMaxima</span>
+        </div>
+
+        <div class="progress my-2" role="progressbar">
+            <div class="progress-bar @ObtenerColor(porcentaje)"
+                 style="width: @porcentaje%"></div>
+        </div>
+
+        @if (Datos.Movimientos.Count > 0)
+        {
+            <p class="text-secondary mb-0">
+                @string.Join(" · ", Datos.Movimientos)
+            </p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public CombatienteActivoDto? Datos { get; set; }
+
+    private static string ObtenerColor(int porcentaje)
+    {
+        if (porcentaje <= 25)
+            return "bg-danger";
+
+        if (porcentaje <= 50)
+            return "bg-warning";
+
+        return "bg-success";
+    }
+}

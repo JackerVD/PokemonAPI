@@ -1,0 +1,90 @@
+﻿.etiqueta-tipo {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+
+.tipo-acero {
+    background-color: #9a9aaa;
+}
+
+.tipo-agua {
+    background-color: #4f93e8;
+}
+
+.tipo-bicho {
+    background-color: #8fb81a;
+}
+
+.tipo-dragon {
+    background-color: #6b4df0;
+}
+
+.tipo-electrico {
+    background-color: #e6b416;
+    color: #3d2f00;
+}
+
+.tipo-fantasma {
+    background-color: #6b5a9e;
+}
+
+.tipo-fuego {
+    background-color: #f0812f;
+}
+
+.tipo-hada {
+    background-color: #e58fd0;
+    color: #4a1f3f;
+}
+
+.tipo-hielo {
+    background-color: #6fd0cc;
+    color: #053b39;
+}
+
+.tipo-lucha {
+    background-color: #c03028;
+}
+
+.tipo-normal {
+    background-color: #9a9a7a;
+}
+
+.tipo-planta {
+    background-color: #5cb84c;
+}
+
+.tipo-psiquico {
+    background-color: #ef578c;
+}
+
+.tipo-roca {
+    background-color: #b8a038;
+}
+
+.tipo-siniestro {
+    background-color: #5b4a41;
+}
+
+.tipo-tierra {
+    background-color: #d7b65c;
+    color: #3d2f00;
+}
+
+.tipo-veneno {
+    background-color: #9c409c;
+}
+
+.tipo-volador {
+    background-color: #8f9fe8;
+    color: #1f2847;
+}

@@ -1,8 +1,9 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using PokemonAPI.Data;
-using PokemonAPI.DTOs;
-using PokemonAPI.DTOs.Create;
+using PokemonAPI.Contracts.DTOs;
+using PokemonAPI.Contracts.DTOs.Create;
+using PokemonAPI.Contracts.Enums;
 using PokemonAPI.Logic;
 using PokemonAPI.Models;
 

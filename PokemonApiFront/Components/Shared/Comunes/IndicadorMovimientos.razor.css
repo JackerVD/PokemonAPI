@@ -1,0 +1,43 @@
+﻿.indicador {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.indicador-texto {
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+    .indicador-texto.vacio {
+        color: #adb5bd;
+    }
+
+    .indicador-texto.parcial {
+        color: #c77800;
+    }
+
+    .indicador-texto.completo {
+        color: #198754;
+    }
+
+.indicador-puntos {
+    display: flex;
+    gap: 0.2rem;
+}
+
+.indicador-punto {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: #dee2e6;
+    transition: background-color 0.2s ease;
+}
+
+    .indicador-punto.lleno-parcial {
+        background-color: #f0ad4e;
+    }
+
+    .indicador-punto.lleno-completo {
+        background-color: #198754;
+    }

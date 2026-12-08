@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="PokemonAPI.Contracts/PokemonAPI.Contracts.csproj" Id="186d7744-d056-4fa0-99b4-be15fcec9c1d" />
   <Project Path="PokemonAPI/PokemonAPI.csproj" />
+  <Project Path="PokemonApiFront/PokemonApiFront.csproj" />
 </Solution>

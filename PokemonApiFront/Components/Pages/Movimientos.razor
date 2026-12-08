@@ -1,0 +1,306 @@
+﻿@page "/movimientos"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<PageTitle>Movimientos</PageTitle>
+
+<Modal @ref="_modal" />
+
+<Modal
+    ProtegerNavegacion="true"
+    HayCambios="@HayCambiosSinGuardar"
+    Titulo="Cambios sin guardar"
+    Mensaje="Tienes un movimiento sin guardar. Si sales ahora perderás los cambios."
+    TextoConfirmar="Salir sin guardar"
+    TextoCancelar="Seguir editando"
+    Tipo="TipoModal.Advertencia" />
+
+
+<AvisoSalidaNavegador HayCambios="@HayCambiosSinGuardar" />
+
+@if (_errorCarga is not null)
+{
+    <div class="alert alert-danger">@_errorCarga</div>
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1>Movimientos</h1>
+        <p class="text-secondary mb-0">
+            Catálogo de movimientos disponibles.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary" @onclick="CargarMovimientosAsync">
+            Recargar
+        </button>
+
+        <button class="btn btn-primary" @onclick="AbrirFormularioCreacion">
+            Nuevo movimiento
+        </button>
+    </div>
+</div>
+
+@if (_mostrarFormulario)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Crear movimiento</h5>
+
+            <FormularioMovimiento Formulario="_formulario"
+                                  TextoGuardar="Crear"
+                                  Guardando="_guardando"
+                                  OnGuardar="GuardarAsync"
+                                  OnCancelar="CerrarFormulario" />
+        </div>
+    </div>
+}
+
+@if (_cargando)
+{
+    <div class="d-flex align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm" role="status"></div>
+        <span>Cargando movimientos...</span>
+    </div>
+}
+else if (_movimientos.Count == 0)
+{
+    <div class="alert alert-info">No hay movimientos registrados.</div>
+}
+else
+{
+    <FiltrosMovimientos Busqueda="@Busqueda"
+                        BusquedaChanged="@(v => Busqueda = v)"
+                        Tipo="@TipoFiltro"
+                        TipoChanged="@(v => TipoFiltro = v)"
+                        Categoria="@CategoriaFiltro"
+                        CategoriaChanged="@(v => CategoriaFiltro = v)"
+                        EstadoUso="@EstadoUso"
+                        EstadoUsoChanged="@(v => EstadoUso = v)"
+                        Orden="@Orden"
+                        OrdenChanged="@(v => Orden = v)"
+                        Ascendente="@Ascendente"
+                        AscendenteChanged="@(v => Ascendente = v)"
+                        Resultados="MovimientosFiltrados.Count"
+                        Total="_movimientos.Count"
+                        OnLimpiar="LimpiarFiltros" />
+
+    @if (MovimientosFiltrados.Count == 0)
+    {
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <span>Ningún movimiento coincide con los filtros.</span>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="LimpiarFiltros">
+                Limpiar filtros
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Categoría</th>
+                        <th>Poder</th>
+                        <th>En uso</th>
+                        <th>Aprendible</th>
+                        <th class="columna-acciones">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var movimiento in MovimientosPaginados)
+                    {
+                        var editando = _editandoId == movimiento.Id;
+                        var mostrandoRelaciones = _movimientoSeleccionado?.Id == movimiento.Id;
+                        var expandido = editando || mostrandoRelaciones;
+
+                        <tr class="@(expandido ? "fila-expandida" : "")">
+                            <td class="fw-semibold">@movimiento.Nombre</td>
+                            <td>
+                                <EtiquetaTipo Tipo="movimiento.Tipo" />
+                            </td>
+                            <td>@movimiento.Categoria</td>
+                            <td>@movimiento.Poder</td>
+
+                            <td>
+                                @if (movimiento.CantidadPokemonsQueLoTienen == 0)
+                                {
+                                    <span class="badge bg-light text-secondary border">0</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        @movimiento.CantidadPokemonsQueLoTienen
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (movimiento.CantidadPokemonsQuePuedenAprenderlo == 0)
+                                {
+                                    <span class="badge bg-warning text-dark" title="Ningún Pokemon puede aprenderlo">
+                                        Huérfano
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-secondary border">
+                                        @movimiento.CantidadPokemonsQuePuedenAprenderlo
+                                    </span>
+                                }
+                            </td>
+                            <td class="columna-acciones">
+                                <div class="acciones">
+                                    <button class="btn btn-sm btn-accion-editar @(editando ? "btn-primary" : "btn-outline-primary")"
+                                            @onclick="() => AlternarEdicion(movimiento)">
+                                        @(editando ? "Cerrar" : "Editar")
+                                    </button>
+
+                                    <button class="btn btn-sm btn-accion-movimientos @(mostrandoRelaciones ? "btn-secondary" : "btn-outline-secondary")"
+                                            disabled="@(_cargandoRelaciones && mostrandoRelaciones)"
+                                            @onclick="() => AlternarRelaciones(movimiento)">
+                                        @(mostrandoRelaciones ? "Ocultar" : "Pokemons")
+                                    </button>
+
+                                    <span class="envoltorio-tooltip"
+                                          title="@ObtenerTituloEliminar(movimiento)">
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                disabled="@(movimiento.CantidadPokemonsQueLoTienen > 0)"
+                                                @onclick="() => EliminarAsync(movimiento)">
+                                            Eliminar
+                                        </button>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        @if (editando)
+                        {
+                            <tr class="fila-detalle">
+                                <td colspan="7">
+                                    <div class="detalle-panel">
+                                        <div class="detalle-contenido">
+                                            <h6 class="detalle-titulo">Editar @movimiento.Nombre</h6>
+
+                                            <FormularioMovimiento Formulario="_formulario"
+                                                                  TextoGuardar="Guardar cambios"
+                                                                  Guardando="_guardando"
+                                                                  OnGuardar="GuardarAsync"
+                                                                  OnCancelar="CerrarFormulario" />
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (mostrandoRelaciones)
+                        {
+                            <tr class="fila-detalle">
+                                <td colspan="7">
+                                    <div class="detalle-panel">
+                                        <div class="detalle-contenido">
+                                            <h6 class="detalle-titulo">Relaciones de @movimiento.Nombre</h6>
+
+                                            @if (_cargandoRelaciones)
+                                            {
+                                                <div class="cargando-relaciones">
+                                                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                        <span class="visually-hidden">Cargando...</span>
+                                                    </div>
+                                                    <span>Cargando Pokemons relacionados...</span>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="row g-4">
+                                                    <div class="col-12 col-lg-6">
+
+                                                        @if (_pokemonsQueLoTienen.Count == 0)
+                                                        {
+                                                            <p class="text-secondary small">Ningún Pokemon lo tiene asignado.</p>
+                                                        }
+                                                        else
+                                                        {
+                                                            <SelectorEntidades TItem="PokemonDTO"
+                                                                               Titulo="Lo tienen asignado"
+                                                                               Descripcion="Solo Pokemons que puedan aprender este movimiento."
+                                                                               NombreEntidadPlural="Pokemons"
+                                                                               TextoGuardar="Guardar asignados"
+                                                                               TextoVacio="Ningún Pokemon seleccionado."
+                                                                               TextoSinResultados="No hay Pokemons disponibles."
+                                                                               PlaceholderBusqueda="Buscar Pokemon..."
+                                                                               Catalogo="_catalogoPokemons"
+                                                                               Seleccionados="_pokemonsAsignados"
+                                                                               Permitidos="_pokemonsPosiblesSeleccion"
+                                                                               Guardando="_guardandoAsignados"
+                                                                               ObtenerId="p => p.Id"
+                                                                               ObtenerNombre="p => p.Nombre"
+                                                                               Mensaje="@_mensajeAsignados"
+                                                                               Error="@_errorAsignados"
+                                                                               OnAlternar="AlternarAsignado"
+                                                                               OnGuardar="GuardarAsignadosAsync"
+                                                                               OnLimpiar="LimpiarAsignados">
+                                                                <FilaPlantilla>
+                                                                    <span class="selector-item-nombre">@context.Nombre</span>
+                                                                    <span class="selector-item-meta">
+                                                                        <EtiquetasTipos Tipos="context.Tipos" />
+                                                                    </span>
+                                                                </FilaPlantilla>
+                                                            </SelectorEntidades>
+                                                        }
+                                                    </div>
+
+                                                    <div class="col-12 col-lg-6">
+
+                                                        @if (_pokemonsQuePuedenAprenderlo.Count == 0)
+                                                        {
+                                                            <p class="text-secondary small">Ningún Pokemon puede aprenderlo.</p>
+                                                        }
+                                                        else
+                                                        {
+                                                            <SelectorEntidades TItem="PokemonDTO"
+                                                                               Titulo="Pueden aprenderlo"
+                                                                               Descripcion="Pokemons que pueden aprender este movimiento."
+                                                                               TextoGuardar="Guardar posibles"
+                                                                               TextoVacio="Ningún Pokemon seleccionado."
+                                                                               TextoSinResultados="No hay Pokemons disponibles."
+                                                                               PlaceholderBusqueda="Buscar Pokemon..."
+                                                                               Catalogo="_catalogoPokemons"
+                                                                               Seleccionados="_pokemonsPosiblesSeleccion"
+                                                                               ObtenerId="p => p.Id"
+                                                                               ObtenerNombre="p => p.Nombre"
+                                                                               Guardando="_guardandoPosibles"
+                                                                               Mensaje="@_mensajePosibles"
+                                                                               Error="@_errorPosibles"
+                                                                               OnAlternar="AlternarPosible"
+                                                                               OnGuardar="GuardarPosiblesAsync"
+                                                                               OnLimpiar="LimpiarPosibles">
+                                                                <FilaPlantilla>
+                                                                    <span class="selector-item-nombre">@context.Nombre</span>
+                                                                    <span class="selector-item-meta">
+                                                                        <EtiquetasTipos Tipos="context.Tipos" />
+                                                                    </span>
+                                                                </FilaPlantilla>
+                                                            </SelectorEntidades>
+                                                        }
+                                                    </div>
+
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <Paginacion @bind-PaginaActual="_paginaActual"
+                    @bind-TamanoPagina="_tamanoPagina"
+                    TotalElementos="MovimientosFiltrados.Count" />
+    }
+}

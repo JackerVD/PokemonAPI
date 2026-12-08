@@ -1,0 +1,11 @@
+﻿<div class="etiquetas-tipos">
+    @foreach (var tipo in Tipos)
+    {
+        <EtiquetaTipo Tipo="tipo" />
+    }
+</div>
+
+@code {
+    [Parameter]
+    public List<Tipo> Tipos { get; set; } = [];
+}

@@ -1,0 +1,93 @@
+﻿.filtros {
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.75rem;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.25rem;
+}
+
+.filtros-grid {
+    display: grid;
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.filtro-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6c757d;
+    margin-bottom: 0.3rem;
+}
+
+.filtro-input-icono {
+    position: relative;
+}
+
+.filtro-icono {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adb5bd;
+    pointer-events: none;
+    display: flex;
+}
+
+.filtro-input-icono .form-control {
+    padding-left: 2.1rem;
+}
+
+.filtro-orden-grupo {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+    .filtro-orden-grupo .form-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+.filtro-orden-boton {
+    flex-shrink: 0;
+    width: 2.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.filtro-orden-icono {
+    transition: transform 0.2s ease;
+}
+
+    .filtro-orden-icono.invertido {
+        transform: rotate(180deg);
+    }
+
+.filtro-acciones {
+    min-width: 110px;
+}
+
+.filtros-resumen {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f3f5;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.filtros-activos {
+    background-color: #cfe2ff;
+    color: #084298;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-weight: 600;
+}

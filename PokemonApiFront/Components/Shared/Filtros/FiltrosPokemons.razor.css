@@ -1,0 +1,31 @@
+﻿.filtros-grid-pokemons {
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1.6fr auto;
+}
+
+@media (max-width: 1200px) {
+    .filtros-grid-pokemons {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+        .filtros-grid-pokemons ::deep .filtro-busqueda {
+            grid-column: 1 / -1;
+        }
+
+        .filtros-grid-pokemons ::deep .filtro-orden {
+            grid-column: span 2;
+        }
+}
+
+@media (max-width: 768px) {
+    .filtros-grid-pokemons {
+        grid-template-columns: 1fr 1fr;
+    }
+
+        .filtros-grid-pokemons ::deep .filtro-orden {
+            grid-column: 1 / -1;
+        }
+
+        .filtros-grid-pokemons ::deep .filtro-acciones {
+            grid-column: 1 / -1;
+        }
+}

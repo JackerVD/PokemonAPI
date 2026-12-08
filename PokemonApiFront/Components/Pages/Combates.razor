@@ -1,0 +1,219 @@
+﻿@page "/combates"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<PageTitle>Combates</PageTitle>
+
+<div class="mb-4">
+    <h1>Combates</h1>
+    <p class="text-secondary mb-0">
+        Selecciona tu equipo, crea un combate y ejecuta los turnos.
+    </p>
+</div>
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@if (_mensaje is not null)
+{
+    <div class="alert alert-success">@_mensaje</div>
+}
+
+@if (_procesando)
+{
+    <div class="alert alert-secondary d-flex align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm" role="status"></div>
+        <span>Procesando...</span>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Configuración del combate</h5>
+
+        @if (_cargando)
+        {
+            <div class="d-flex align-items-center gap-2">
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+                <span>Cargando tu equipo...</span>
+            </div>
+        }
+        else if (_misPokemons.Count == 0)
+        {
+            <div class="alert alert-info mb-0">
+                Necesitas crear Pokemons en la sección Mis Pokemons.
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                <div class="col-12 col-lg-8">
+                    <label class="form-label">Tu equipo</label>
+
+                    <div class="row g-2">
+                        @foreach (var miPokemon in _misPokemons)
+                        {
+                            var id = miPokemon.MiPokemonId;
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-check border rounded p-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           id="@($"mp-{id}")"
+                                           checked="@_seleccionados.Contains(id)"
+                                           @onchange="e => CambiarSeleccion(id, e)" />
+
+                                    <label class="form-check-label" for="@($"mp-{id}")">
+                                        <span class="fw-semibold">
+                                            @miPokemon.NombreMostrado
+                                        </span>
+                                        <span class="text-secondary">
+                                            (@miPokemon.Movimientos.Count movimientos)
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <label class="form-label">Enemigos</label>
+                    <input type="number"
+                           class="form-control"
+                           min="1"
+                           max="6"
+                           @bind="_cantidadEnemigos" />
+                </div>
+
+                <div class="col-6 col-lg-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100"
+                            disabled="@_procesando"
+                            @onclick="CrearCombateAsync">
+                        Crear combate
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (_estado is not null)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h5 class="card-title mb-1">Estado del combate</h5>
+                    <p class="text-secondary mb-0">
+                        Turno @_estado.Turno · @_estado.Estado
+                        @if (_estado.Ganador is not null)
+                        {
+                            <span> · Ganador: @_estado.Ganador</span>
+                        }
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary"
+                            disabled="@(_procesando || _estado.Estado == "Finalizado")"
+                            @onclick="EjecutarTurnoAsync">
+                        Ejecutar turno
+                    </button>
+
+                    <button class="btn btn-outline-success"
+                            disabled="@(_procesando || _estado.Estado == "Finalizado")"
+                            @onclick="SimularAsync">
+                        Simular
+                    </button>
+
+                    <button class="btn btn-outline-danger"
+                            disabled="@_procesando"
+                            @onclick="EliminarCombateAsync">
+                        Terminar
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <h6>Tu Pokemon activo</h6>
+                    <CombatienteActivo Datos="_estado.ActivoJugador" />
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <h6>Pokemon enemigo</h6>
+                    <CombatienteActivo Datos="_estado.ActivoEnemigo" />
+                </div>
+            </div>
+
+            <div class="row g-4 mt-1">
+                <div class="col-12 col-lg-6">
+                    <h6>Equipo jugador</h6>
+                    <EquipoResumen Equipo="_estado.EquipoJugador" />
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <h6>Equipo enemigo</h6>
+                    <EquipoResumen Equipo="_estado.EquipoEnemigo" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Último turno</h5>
+
+                    @if (_estado.UltimosEventos.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">
+                            Todavía no se ha ejecutado ningún turno.
+                        </p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var evento in _estado.UltimosEventos)
+                            {
+                                <li class="list-group-item">@evento</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0">Historial</h5>
+
+                        <button class="btn btn-sm btn-outline-secondary"
+                                @onclick="CargarHistorialAsync">
+                            Actualizar
+                        </button>
+                    </div>
+
+                    @if (_historial.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">Sin eventos registrados.</p>
+                    }
+                    else
+                    {
+                        <ol class="list-group list-group-numbered list-group-flush">
+                            @foreach (var evento in _historial)
+                            {
+                                <li class="list-group-item">@evento</li>
+                            }
+                        </ol>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

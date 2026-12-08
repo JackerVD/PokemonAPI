@@ -1,0 +1,24 @@
+﻿<div class="filtros-resumen">
+    <span>
+        @if (Resultados == Total)
+        {
+            <text>@Total @Entidad</text>
+        }
+        else
+        {
+            <text>@Resultados de @Total @Entidad</text>
+        }
+    </span>
+
+    @if (HayFiltrosActivos)
+    {
+        <span class="filtros-activos">Filtros activos</span>
+    }
+</div>
+
+@code {
+    [Parameter] public int Resultados { get; set; }
+    [Parameter] public int Total { get; set; }
+    [Parameter] public string Entidad { get; set; } = "elementos";
+    [Parameter] public bool HayFiltrosActivos { get; set; }
+}

@@ -1,5 +1,6 @@
 ﻿namespace PokemonAPI.Models
 {
+    using PokemonAPI.Contracts.Enums;
     public class PokemonTipo
     {
         public int PokemonId { get; set; }

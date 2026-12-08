@@ -1,0 +1,50 @@
+﻿<div class="filtros">
+    <div class="filtros-grid filtros-grid-pokemons">
+        <CampoBusqueda Valor="@Busqueda"
+                       ValorChanged="BusquedaChanged" />
+
+        <SelectorTipo Valor="TipoPrincipal"
+                      ValorChanged="TipoPrincipalChanged" />
+
+        <SelectorTipo Valor="TipoSecundario"
+                      ValorChanged="TipoSecundarioChanged"
+                      Etiqueta="Tipo 2"
+                      TextoTodos="Todos" />
+
+        <div class="filtro">
+            <label class="filtro-label">Movimientos</label>
+            <select class="form-select"
+                    value="@EstadoMovimientos"
+                    @onchange="CambiarEstadoMovimientos">
+                <option value="todos">Todos</option>
+                <option value="completos">Con cuatro</option>
+                <option value="incompletos">Incompletos</option>
+                <option value="sin">Sin movimientos</option>
+            </select>
+        </div>
+
+        <SelectorOrden Opciones="_opcionesOrden"
+                       Valor="@Orden"
+                       ValorChanged="OrdenChanged"
+                       Ascendente="Ascendente"
+                       AscendenteChanged="AscendenteChanged" />
+
+        <div class="filtro filtro-acciones">
+            <button type="button"
+                    class="btn btn-outline-secondary w-100"
+                    disabled="@(!HayFiltrosActivos)"
+                    @onclick="OnLimpiar">
+                Limpiar
+            </button>
+        </div>
+    </div>
+
+    <div class="filtros-resumen">
+        <span>@Resultados de @Total Pokemons</span>
+
+        @if (HayFiltrosActivos)
+        {
+            <span class="filtros-activos">Filtros activos</span>
+        }
+    </div>
+</div>

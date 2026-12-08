@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PokemonAPI.Data;
-using PokemonAPI.DTOs;
-using PokemonAPI.DTOs.Create;
-using PokemonAPI.DTOs.Update;
+using PokemonAPI.Contracts.DTOs;
+using PokemonAPI.Contracts.DTOs.Create;
+using PokemonAPI.Contracts.DTOs.Update;
+using PokemonAPI.Contracts.Enums;
 using PokemonAPI.Models;
 
 namespace PokemonAPI.Controllers
@@ -267,18 +268,25 @@ namespace PokemonAPI.Controllers
         /// <param name="dto">Lista completa de movimientos a establecer.</param>
         /// <returns>204 si se actualiza; 404 si no existe; 400 si los datos son inválidos.</returns>
         [HttpPut("{id:int}/movimientos")]
-        public async Task<IActionResult> UpdatePokemonMovimientos(int id, [FromBody] UpdatePokemonMovimientosDto dto)
+        public async Task<IActionResult> UpdatePokemonMovimientos(
+    int id,
+    [FromBody] UpdateReemplazarRelacionDto dto)
         {
             var pokemon = await _context.Pokemons
                 .Include(p => p.Movimientos)
+                .Include(p => p.MovimientosPosibles)
                 .FirstOrDefaultAsync(p => p.PokemonId == id);
 
             if (pokemon is null)
                 return NotFound();
 
-            var idsUnicos = dto.MovimientoIds.Distinct().ToList();
-            if (idsUnicos.Count != dto.MovimientoIds.Count)
+            var idsUnicos = dto.Ids.Distinct().ToList();
+
+            if (idsUnicos.Count != dto.Ids.Count)
                 return BadRequest("No se pueden repetir movimientos.");
+
+            if (idsUnicos.Count > 4)
+                return BadRequest("Un Pokemon no puede tener más de cuatro movimientos.");
 
             var movimientosExistentes = await _context.Movimientos
                 .Where(m => idsUnicos.Contains(m.MovimientoId))
@@ -288,13 +296,26 @@ namespace PokemonAPI.Controllers
             if (movimientosExistentes.Count != idsUnicos.Count)
                 return BadRequest("Uno o mas movimientos no existen.");
 
+            var posibles = pokemon.MovimientosPosibles
+                .Select(pm => pm.MovimientoId)
+                .ToHashSet();
+
+            var noAprendibles = idsUnicos
+                .Where(movimientoId => !posibles.Contains(movimientoId))
+                .ToList();
+
+            if (noAprendibles.Count > 0)
+                return BadRequest("Solo puedes asignar movimientos que el Pokemon pueda aprender.");
+
             _context.PokemonMovimientos.RemoveRange(pokemon.Movimientos);
 
-            pokemon.Movimientos = idsUnicos.Select(idMovimiento => new PokemonMovimiento
-            {
-                PokemonId = id,
-                MovimientoId = idMovimiento
-            }).ToList();
+            pokemon.Movimientos = idsUnicos
+                .Select(movimientoId => new PokemonMovimiento
+                {
+                    PokemonId = id,
+                    MovimientoId = movimientoId
+                })
+                .ToList();
 
             await _context.SaveChangesAsync();
             return NoContent();
@@ -307,54 +328,68 @@ namespace PokemonAPI.Controllers
         /// <param name="dto">Movimientos a agregar y/o eliminar.</param>
         /// <returns>204 si se actualiza; 404 si no existe; 400 si la petición es inválida.</returns>
         [HttpPatch("{id:int}/movimientos")]
-        public async Task<IActionResult> PatchMovimientos(int id, [FromBody] UpdateMovimientosPokemonDto dto)
+        public async Task<IActionResult> PatchMovimientos(int id,[FromBody] UpdateRelacionDto dto)
         {
             if ((dto.Agregar?.Any() != true) && (dto.Eliminar?.Any() != true))
                 return BadRequest("Debes enviar al menos un movimiento para agregar o eliminar.");
 
             var pokemon = await _context.Pokemons
                 .Include(p => p.Movimientos)
+                .Include(p => p.MovimientosPosibles)
                 .FirstOrDefaultAsync(p => p.PokemonId == id);
 
             if (pokemon is null)
                 return NotFound();
 
+            var posibles = pokemon.MovimientosPosibles
+                .Select(pm => pm.MovimientoId)
+                .ToHashSet();
+
+            var resultado = pokemon.Movimientos
+                .Select(pm => pm.MovimientoId)
+                .ToHashSet();
+
             if (dto.Eliminar?.Any() == true)
             {
-                var idsEliminar = dto.Eliminar.Distinct().ToList();
-                var aEliminar = await _context.PokemonMovimientos
-                    .Where(pm => pm.PokemonId == id && idsEliminar.Contains(pm.MovimientoId))
-                    .ToListAsync();
-
-                _context.PokemonMovimientos.RemoveRange(aEliminar);
+                foreach (var movimientoId in dto.Eliminar.Distinct())
+                    resultado.Remove(movimientoId);
             }
 
             if (dto.Agregar?.Any() == true)
             {
                 var idsAgregar = dto.Agregar.Distinct().ToList();
 
-                var idsValidos = await _context.Movimientos
+                var existen = await _context.Movimientos
                     .Where(m => idsAgregar.Contains(m.MovimientoId))
                     .Select(m => m.MovimientoId)
                     .ToListAsync();
 
-                var existentes = pokemon.Movimientos
-                    .Select(pm => pm.MovimientoId)
-                    .ToHashSet();
+                if (existen.Count != idsAgregar.Count)
+                    return BadRequest("Uno o mas movimientos no existen.");
 
-                var nuevos = idsValidos
-                    .Where(idMov => !existentes.Contains(idMov))
+                var noAprendibles = idsAgregar
+                    .Where(movimientoId => !posibles.Contains(movimientoId))
                     .ToList();
 
-                foreach (var idMov in nuevos)
-                {
-                    pokemon.Movimientos.Add(new PokemonMovimiento
-                    {
-                        PokemonId = id,
-                        MovimientoId = idMov
-                    });
-                }
+                if (noAprendibles.Count > 0)
+                    return BadRequest("Solo puedes asignar movimientos que el Pokemon pueda aprender.");
+
+                foreach (var movimientoId in idsAgregar)
+                    resultado.Add(movimientoId);
             }
+
+            if (resultado.Count > 4)
+                return BadRequest("Un Pokemon no puede tener más de cuatro movimientos.");
+
+            _context.PokemonMovimientos.RemoveRange(pokemon.Movimientos);
+
+            pokemon.Movimientos = resultado
+                .Select(movimientoId => new PokemonMovimiento
+                {
+                    PokemonId = id,
+                    MovimientoId = movimientoId
+                })
+                .ToList();
 
             await _context.SaveChangesAsync();
             return NoContent();
@@ -396,17 +431,19 @@ namespace PokemonAPI.Controllers
         /// <param name="dto">Lista completa de movimientos posibles a establecer.</param>
         /// <returns>204 si se actualiza; 404 si no existe; 400 si los datos son inválidos.</returns>
         [HttpPut("{id:int}/movimientos-posibles")]
-        public async Task<IActionResult> UpdateMovimientosPosibles(int id, [FromBody] UpdatePokemonMovimientosDto dto)
+        public async Task<IActionResult> UpdateMovimientosPosibles(int id, [FromBody] UpdateReemplazarRelacionDto dto)
         {
             var pokemon = await _context.Pokemons
                 .Include(p => p.MovimientosPosibles)
+                .Include(p => p.Movimientos)
                 .FirstOrDefaultAsync(p => p.PokemonId == id);
 
             if (pokemon is null)
                 return NotFound();
 
-            var idsUnicos = dto.MovimientoIds.Distinct().ToList();
-            if (idsUnicos.Count != dto.MovimientoIds.Count)
+            var idsUnicos = dto.Ids.Distinct().ToList();
+
+            if (idsUnicos.Count != dto.Ids.Count)
                 return BadRequest("No se pueden repetir movimientos.");
 
             var existentes = await _context.Movimientos
@@ -419,11 +456,20 @@ namespace PokemonAPI.Controllers
 
             _context.PokemonMovimientosPosibles.RemoveRange(pokemon.MovimientosPosibles);
 
-            pokemon.MovimientosPosibles = idsUnicos.Select(movId => new PokemonMovimientoPosible
-            {
-                PokemonId = id,
-                MovimientoId = movId
-            }).ToList();
+            pokemon.MovimientosPosibles = idsUnicos
+                .Select(movimientoId => new PokemonMovimientoPosible
+                {
+                    PokemonId = id,
+                    MovimientoId = movimientoId
+                })
+                .ToList();
+
+            var asignadosInvalidos = pokemon.Movimientos
+                .Where(pm => !idsUnicos.Contains(pm.MovimientoId))
+                .ToList();
+
+            if (asignadosInvalidos.Count > 0)
+                _context.PokemonMovimientos.RemoveRange(asignadosInvalidos);
 
             await _context.SaveChangesAsync();
             return NoContent();
@@ -436,7 +482,7 @@ namespace PokemonAPI.Controllers
         /// <param name="dto">Movimientos posibles a agregar y/o eliminar.</param>
         /// <returns>204 si se actualiza; 404 si no existe; 400 si la petición es inválida.</returns>
         [HttpPatch("{id:int}/movimientos-posibles")]
-        public async Task<IActionResult> PatchMovimientosPosibles(int id, [FromBody] UpdateMovimientosPokemonDto dto)
+        public async Task<IActionResult> PatchMovimientosPosibles(int id, [FromBody] UpdateRelacionDto dto)
         {
             if ((dto.Agregar?.Any() != true) && (dto.Eliminar?.Any() != true))
                 return BadRequest("Debes enviar al menos un movimiento para agregar o eliminar.");

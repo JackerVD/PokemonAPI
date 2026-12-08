@@ -1,4 +1,4 @@
-﻿using PokemonAPI.Models;
+﻿using PokemonAPI.Contracts.Enums;
 
 namespace PokemonAPI.Logic
 {
